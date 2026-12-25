@@ -1,0 +1,62 @@
+:root {
+  --powder: #f8dbe1; --petal: #f0b9c6; --pearl: #fff3f4; --cherry: #a80f33; --cherry-lit: #d22a52; --cherry-deep: #7b0823;
+  --wine: #3f0a1c; --pistachio: #cfdab6;
+  --mint: #dbe5c9; --lemon: #f8e8b6; --sky: #d5e4ee; --rose: #f3c3cf;
+  --ink: var(--wine); --soft: #7a3a4c;
+  --display: 'Elsie', 'Bodoni MT', Didot, serif; --swash: 'Elsie Swash Caps', var(--display);
+  --text: 'Afacad Variable', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --edge: clamp(20px, 4.4vw, 72px); --bar: 0px;
+  --out: cubic-bezier(.2, .8, .2, 1); --cloth: cubic-bezier(.7, 0, .2, 1);
+}
+@media (max-width: 799px) { :root { --bar: calc(66px + env(safe-area-inset-bottom)); } }
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+/* Elsie joins s and t with a loop that reads as an accent. !important because every `font:` shorthand resets this. */
+* { font-variant-ligatures: no-common-ligatures no-discretionary-ligatures no-contextual !important; }
+html { overflow-x: clip; color: var(--ink); font: 400 1.1875rem/1.45 var(--text); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html.held { overflow: hidden; scrollbar-gutter: stable; }
+body { min-height: 100svh; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+#root { isolation: isolate; }
+main:focus { outline: none; }
+img { display: block; max-width: 100%; height: auto; user-select: none; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: clamp(2.5rem, 5.6vw, 5.25rem); }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--cherry); outline-offset: 4px; border-radius: 4px; }
+::selection { background: var(--cherry); color: var(--pearl); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 100; left: 16px; top: -80px; background: var(--pearl); padding: 12px 18px; }
+.skip:focus { top: 16px; }
+
+.ground { position: fixed; inset: -2px; z-index: -1; background: var(--powder); transition: background-color .7s ease; }
+[data-ground='pistachio'] .ground { background: var(--pistachio); }
+[data-ground='pearl'] .ground { background: var(--pearl); }
+[data-ground='wine'] .ground { background: #5d0a22; }
+
+/* the satin veil: loader and page change */
+.veil { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: clip; }
+.veil[data-state='rest'] { visibility: hidden; }
+.veil-cloth {
+  position: absolute; inset: -40px 0; background: var(--cherry) url(/satin/cherry.webp) center / cover; transform: translate3d(0, 105%, 0); will-change: transform;
+  --r: 26px;
+  mask: radial-gradient(circle at 50% 100%, #000 calc(var(--r) - 1px), #0000 var(--r)) 0 0 / calc(var(--r) * 2) var(--r) repeat-x,
+    linear-gradient(#000 0 0) 0 50% / 100% calc(100% - var(--r) * 2 + 2px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--r) - 1px), #0000 var(--r)) 0 100% / calc(var(--r) * 2) var(--r) repeat-x;
+}
+.veil[data-state='cover'] .veil-cloth { transform: none; transition: transform .52s var(--cloth); }
+.veil[data-state='lift'] .veil-cloth { transform: translate3d(0, -105%, 0); transition: transform .62s var(--cloth); }
+.veil-first[data-state='full'] .veil-cloth { transform: none; }
+.veil-first[data-state='full'] { pointer-events: auto; }
+.veil-first[data-state='lift'] .veil-cloth { transition-duration: .9s; }
+.loader-bow { position: absolute; inset: 0; margin: auto; width: min(46vw, 260px); overflow: visible; fill: none; stroke: #ffd9e1; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; transition: transform .9s var(--cloth); }
+.loader-bow path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tie 1.55s cubic-bezier(.6, .1, .2, 1) .1s forwards; }
+.veil[data-state='lift'] .loader-bow { transform: translateY(-110vh); }
+@keyframes tie { to { stroke-dashoffset: 0; } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .38s; }
+::view-transition-group(piece) { animation-duration: .62s; animation-timing-function: var(--out); z-index: 5; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
